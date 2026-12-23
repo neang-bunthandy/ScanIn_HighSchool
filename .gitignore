@@ -1,0 +1,45 @@
+# Security & Environment Secrets
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.jks
+*.keystore
+key.properties
+firebase_credentials.json
+google-services.json
+GoogleService-Info.plist
+.firebase/
+
+# Reference / Local-only files
+CloneProject/
+LOCAL_TEST_ACCOUNTS.txt
+
+# Laravel (hs_backend)
+hs_backend/vendor/
+hs_backend/node_modules/
+hs_backend/public/hot
+hs_backend/public/storage
+hs_backend/storage/*.key
+hs_backend/storage/logs/*.log
+hs_backend/database/*.sqlite
+hs_backend/bootstrap/cache/*.php
+
+# Flutter (hs_admin & hs_mobile)
+**/build/
+**/.dart_tool/
+**/.flutter-plugins
+**/.flutter-plugins-dependencies
+**/.packages
+**/android/.gradle/
+**/android/local.properties
+**/ios/Pods/
+**/ios/.symlinks/
+**/*.iml
+**/.idea/
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+.vscode/

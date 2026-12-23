@@ -1,0 +1,253 @@
+================================================================================
+   MASTER AI BLUEPRINT — ប្រព័ន្ធគ្រប់គ្រងវត្តមានវិទ្យាល័យ (SCANIN HIGH SCHOOL)
+   1 FILE = 1 COMPLETE STANDALONE APP (PORTABLE TO ANY NEW FOLDER)
+================================================================================
+កាលបរិច្ឆេទអាប់ដេត៖ 22 ធ្នូ 2026 (v2.1 — Clean & Verified 10/10 Standard)
+ឈ្មោះឯកសារ៖ HIGH_SCHOOL_PLAN.txt
+របៀបប្រើ៖ ទម្លាក់ File តែ ១ នេះចូលក្នុង Folder ថ្មីដាច់ដោយឡែកណាមួយ (ឧ.
+          `C:\Flutter_Project\ScanIn_HighSchool\`) ហើយប្រាប់ AI ថា៖
+          «អាន HIGH_SCHOOL_PLAN.txt រួចចាប់ផ្ដើមអនុវត្តពី Phase 1 ដល់ Phase 6»។
+          (បើចង់ឱ្យលឿន អាច Copy កូដពី `Scan_In_App` មកដាក់ក្នុង Folder ថ្មីជាមុន
+          រួចឱ្យ AI លុបកូដសាកលវិទ្យាល័យ និងកែតាមបញ្ជីក្នុងឯកសារនេះ)។
+================================================================================
+
+
+[SECTION 0] សេចក្ដីណែនាំសម្រាប់ AI (STRICT AI EXECUTION RULES)
+--------------------------------------------------------------------------------
+1. ដាច់ដោយឡែក ១០០% ពី ScanIn សាកលវិទ្យាល័យ (ISOLATION & NEW IDENTITIES)៖
+   - ត្រូវប្ដូរ Identity ថ្មីទាំងអស់ ដើម្បីកុំឱ្យជាន់ App / Push / Hosting ជាមួយសាកលវិទ្យាល័យ៖
+     * Folder ថ្មី៖ `hs_backend/`, `hs_admin/`, `hs_mobile/`
+     * Android `applicationId` & `namespace`៖ **`com.scanin.highschool`** (ហាមប្រើ `com.example.scan_in`)
+     * App Name៖ **`ScanIn High School`** (Mobile) & **`ScanIn High School Admin`** (Web)
+     * MySQL Database៖ **`scan_in_highschool`** (`utf8mb4_unicode_ci`)
+     * Firebase Project ថ្មីដាច់ដោយឡែក៖ `google-services.json`, `firebase_credentials.json`, `.firebaserc` ថ្មី
+     * Telegram Bot ថ្មីដាច់ដោយឡែក៖ `TELEGRAM_BOT_TOKEN`, `TELEGRAM_BOT_USERNAME`, `TELEGRAM_WEBHOOK_SECRET`
+     * Railway Service & Domain ថ្មីដាច់ដោយឡែក។
+2. លុបកូដសាកលវិទ្យាល័យដែលមិនប្រើចេញទាំងអស់ (ZERO DEAD CODE RULE)៖
+   - រាល់កូដ Column ឬ Function របស់សាកលវិទ្យាល័យដែលមិនប្រើក្នុងវិទ្យាល័យ (មើល `[SECTION 2.2]`)
+     **ត្រូវលុបចេញពី Project វិទ្យាល័យ មិនត្រូវទុកចោលនាំឱ្យធ្ងន់ ឬច្រឡំឡើយ!**
+3. គោលការណ៍សរសេរកូដ (Beginner / Basic Friendly Coding Style)៖
+   - ប្រើ Logic សាមញ្ញងាយអាន៖ `if / else`, `for` loop ធម្មតា, ឈ្មោះអថេរច្បាស់លាស់។
+   - ហាមប្រើ Nested Ternary ច្រើនជាន់, `switch` expression ស្មុគស្មាញ, ឬ Dart `'k': ?v`។
+4. គោលការណ៍ភាសា UI (Khmer-First Clean UI)៖
+   - ភាសាខ្មែរជាចម្បង **ហាមដាក់វង់ក្រចកអង់គ្លេសបកប្រែពាក្យធម្មតា** (ឧ. ប្រើ «ទំព័រដើម»
+     មិនមែន «ទំព័រដើម (Dashboard)», ប្រើ «ថ្នាក់ទី ១០» មិនមែន «ថ្នាក់ទី ១០ (Grade 10)»)។
+   - លើកលែងតែពាក្យបច្ចេកទេស/អក្សរកាត់ (QR, GPS, Face ID, PDF, Excel, Telegram, OTP, APK)។
+5. Clean Production Architecture៖
+   - គ្មាន Fake/Demo Seeder ទេ — នាយកសាលា (`admin`) បង្កើតតាម CLI `php artisan make:admin`។
+   - រក្សាការផ្ទៀងផ្ទាត់ `php artisan test` + `flutter analyze` ឱ្យជាប់ ១០០% រាល់ Phase។
+   - មុនចាប់ផ្ដើមមុខងារថ្មីនីមួយៗ ត្រូវពន្យល់ខ្លីៗជាភាសាខ្មែរសាមញ្ញជូនអ្នកប្រើប្រាស់ជាមុនសិន។
+
+
+[SECTION 1] គោលបំណងធំ & តារាងបម្លែងពី SCANIN (UNIVERSITY ➔ HIGH SCHOOL)
+--------------------------------------------------------------------------------
+1.1 គោលបំណងធំរបស់កម្មវិធីវិទ្យាល័យ
+  ប្រព័ន្ធគ្រប់គ្រងវត្តមានសិស្សវិទ្យាល័យ (ថ្នាក់ទី ១០, ១១, ១២ — អាចបើកដល់ ៧–១២ បាន)៖
+  - **Hybrid Attendance៖** សិស្សមានទូរស័ព្ទស្កេន Dynamic QR + GPS + Face ID;
+    សិស្សគ្មានទូរស័ព្ទ ➔ គ្រូធីក **Multi-Select Checkbox** កត់វត្តមានជំនួសម្ដងច្រើននាក់ភ្លាមៗ។
+  - **Parent Web + Telegram Bot (ការពារ iPhone & អាណាព្យាបាលមិនសូវចេះប្រើទូរស័ព្ទ)៖**
+    * អាណាព្យាបាលមិនបាច់ចាំ Email/Password ឬបង្កើតគណនីស្មុគស្មាញទេ ➔ Login Parent Web ដោយ
+      **លេខទូរស័ព្ទ Telegram + OTP ៦ ខ្ទង់តាម Telegram Bot**។
+    * ទទួលសារជូនដំណឹងដោយស្វ័យប្រវត្តិតាម Telegram Bot **ត្រឹម ២ ដង/ថ្ងៃ (ព្រឹក ១ ដង, រសៀល ១ ដង)**
+      ដោយរៀបរាប់ច្បាស់ **ម៉ោងណា/មុខវិជ្ជាណាដែលកូនមករៀន ឬមិនមករៀន** (មិន Spam ៦ សារ/ថ្ងៃទេ!)។
+  - **របាយការណ៍ប្រចាំខែ (Monthly Class Ledger)៖** តារាងវត្តមានប្រចាំខែតាមបន្ទប់ (`10A, 11B, 12A...`)
+    Export `.xlsx` និង Print PDF A4 Landscape តាមស្តង់ដារវិទ្យាល័យនៅកម្ពុជា។
+
+1.2 តារាងបម្លែងពាក្យ & Concept
+  +-----------------------------------+------------------------------------------+
+  | ScanIn សាកលវិទ្យាល័យ (Reference)   | ScanIn វិទ្យាល័យ (គម្រោងថ្មី)            |
+  +-----------------------------------+------------------------------------------+
+  | Master Admin (សាកលវិទ្យាធិការ)     | នាយកសាលា (role: `admin`)                 |
+  | Sub-Admin (ការិយាល័យសិក្សា)       | នាយករង / លេខាធិការ (`sub_admin`)        |
+  | Lecturer (សាស្ត្រាចារ្យ)            | លោកគ្រូ / អ្នកគ្រូ (`lecturer`)          |
+  | Student (និស្សិត)                 | សិស្ស (`student`)                        |
+  | (គ្មាន)                           | អាណាព្យាបាល (`Parent Web` + Telegram OTP)|
+  | year_level (1..5 — ឆ្នាំទី ១–៥)   | grade_level / year_level (10, 11, 12)    |
+  | department (IT, CS, BBA...)       | classroom (`10A, 10B, 11A, 12A...`)      |
+  | generation (Gen 20) & intake_year | **លុបចោល!** (ប្រើតែ `academic_year` 2026-2027)|
+  | shift (ចន្ទ-សុក្រ 3 វេន, សៅរ៍-អាទិត្យ)| shift (`morning`, `afternoon`, `full_day`)|
+  +-----------------------------------+------------------------------------------+
+
+
+[SECTION 2] TECH STACK & បញ្ជីកូដសាកលវិទ្យាល័យដែលត្រូវលុបចេញពេល CLONE
+--------------------------------------------------------------------------------
+2.1 បច្ចេកវិទ្យាដែលយកលំនាំពី ScanIn (~85% Reuse)
+  - **Backend:** Laravel 12 REST API + Sanctum + MySQL 8 + Persistent MySQL Base64 Uploads
+    (`avatar_data`, `attachment_data`) + Khmer-to-Arabic (`toArabicDigits()`) + Pagination 30/page
+    + Dynamic QR Rotation (20s + 10s grace) + Haversine GPS + Single Device Binding។
+  - **Web Admin + Parent Web:** Flutter Web (`firebase.json` មាន `Cache-Control: no-cache`)
+    + Excel `.xlsx` Safe Decoder (`archive`) & Batch Import 50/req + Notification Bell 🔔 ខាងស្ដាំ Profile
+    + Cascading Filter (`បន្ទប់/ថ្នាក់ ➔ មុខវិជ្ជា`)។
+  - **Mobile App:** Flutter Android/iOS + `mobile_scanner` + `local_auth` + `geolocator` + FCM + `/api/me` sync។
+
+2.2 🧹 បញ្ជីកូដសាកលវិទ្យាល័យដែលត្រូវលុបចោល (MUST DELETE WHEN CLONING TO HIGH SCHOOL)
+  ពេល Copy កូដពី `Scan_In_App` មកបង្កើត `ScanIn_HighSchool` AI **ត្រូវលុបកូដទាំងនេះចេញ កុំទុកចោល**៖
+  1. **លុបប្រព័ន្ធ «ជំនាន់ (Generation)» & «ឆ្នាំចូលរៀន (Intake Year)»៖**
+     - លុប Columns `generation` និង `intake_year` ចេញពី Schema ថ្មី (ឬ Migration clean)។
+     - លុប `normalizeGeneration()`, `extractGenNumber()`, `matchesGeneration()`,
+       `buildGenerationOptions()`, `buildIntakeYearOptions()`, `suggestYearLevelFromIntake()`
+       ក្នុង Backend (`ClassModel`, `User`, Controllers) និង Flutter (`ClassService`, Screens)។
+  2. **លុបវេនសាកលវិទ្យាល័យ (`weekday_evening`, `weekend` សៅរ៍–អាទិត្យ)៖**
+     - លុបជម្រើសវេនយប់ និងវេនសៅរ៍–អាទិត្យ (រួមទាំង `WEEKEND_THRESHOLD = 5`) ជំនួសដោយ
+       វេនវិទ្យាល័យតែ ៣ គឺ៖ `morning` (ព្រឹក), `afternoon` (រសៀល), `full_day` (ពេញថ្ងៃ)។
+  3. **លុបឈ្មោះដេប៉ាតឺម៉ង់សាកលវិទ្យាល័យ៖**
+     - លុប `ព័ត៌មានវិទ្យា (IT)`, `វិទ្យាសាស្ត្រកុំព្យូទ័រ (CS)`, `BBA`, `Accounting`... ចេញពី
+       `DepartmentController` និង `ClassService.presetDepartments` ជំនួសដោយបន្ទប់រៀន (`10A, 10B, 11A, 11B, 12A, 12B`)។
+  4. **កែប្រែ `AdminStudentStatsScreen`៖**
+     - លុបតារាងស្ថិតិ «ឆ្នាំចូលរៀន × ដេប៉ាតឺម៉ង់សាកល» ជំនួសដោយស្ថិតិ «កម្រិតថ្នាក់ (10–12) × បន្ទប់រៀន × ផ្នែកវិទ្យាសាស្ត្រ/សង្គម»។
+  5. **លុបពាក្យសាកលវិទ្យាល័យគ្រប់កន្លែង៖**
+     - គ្មានពាក្យ «សាកលវិទ្យាធិការ», «ការិយាល័យសិក្សា», «សាស្ត្រាចារ្យ», «និស្សិត», «ដេប៉ាតឺម៉ង់» សល់ក្នុងកូដឡើយ។
+
+
+[SECTION 3] រចនាសម្ព័ន្ធ DATABASE SCHEMA ស្អាតគ្មាន Column ស្ទួន (11 TABLES)
+--------------------------------------------------------------------------------
+> ចំណាំបច្ចេកទេសអំពី Telegram៖ Telegram Bot API **មិនអាចផ្ញើសារទៅលេខទូរស័ព្ទ (`012...`) ផ្ទាល់បានទេ**
+> គឺតម្រូវឱ្យផ្ញើទៅលេខសម្គាល់ `chat_id` ប៉ុណ្ណោះ។ ដូច្នេះ៖
+> - `parent_phone` គឺលេខដែលសាលាបញ្ចូល និងអាណាព្យាបាលវាយពេល Login។
+> - `parent_telegram_chat_id` គឺលេខដែល Bot ចាប់យកដោយស្វ័យប្រវត្តិនៅខាងក្រោយ (Backend) ពេលអាណាព្យាបាលចុច `START` លើកដំបូង ដើម្បីទុកបាញ់ OTP និងរបាយការណ៍ព្រឹក/រសៀល!
+
+  [1] `users` (សិស្ស, គ្រូ, នាយកសាលា, នាយករង — គ្មាន Role `parent` ក្នុង `users` ទេ ដើម្បីកុំឱ្យស្ទួន!)
+      - `id`, `name`, `latin_name`, `email` (unique), `password`, `must_change_password`,
+        `role` ('admin'|'sub_admin'|'lecturer'|'student'), `student_code` (unique, nullable),
+        `gender`, `date_of_birth`, `staff_id` (unique, nullable),
+        `classroom` (`varchar(32)` — បន្ទប់រៀន ឧ. '10A', '11B', '12A'; ជំនួស `department`),
+        `grade_level` (`tinyint` — 10, 11, 12; ជំនួស `year_level`),
+        `study_track` (`varchar(32)`, nullable — 'science' | 'social' សម្រាប់ថ្នាក់ 11–12),
+        `shift` (`varchar(32)` — 'morning' | 'afternoon' | 'full_day'),
+        `status` ('active'|'graduated'|'inactive'), `phone`,
+        `parent_phone` (`varchar(50)`, nullable, index — លេខ Telegram អាណាព្យាបាល),
+        `parent_telegram_chat_id` (`varchar(64)`, nullable, index — Bot ចងស្វ័យប្រវត្តិសម្រាប់បាញ់ដំណឹង),
+        `parent_link_token` (`varchar(64)`, nullable, unique — Token ភ្ជាប់ Bot លើកដំបូង),
+        `avatar_url`, `avatar_data` (`longtext`), `avatar_mime`, `device_id`, `fcm_token`
+
+  [2] `classes`
+      - `id`, `user_id` (FK -> `users.id` គ្រូ), `subject_name`, `subject_code`,
+        `classroom` (បន្ទប់ '10A'...), `grade_level` (10–12), `shift` ('morning'|'afternoon'|'full_day'),
+        `room`, `day_of_week`, `time` (ឧ. '07:00 - 08:00'), `class_date`, `semester`,
+        `academic_year` (ឧ. '2026-2027'), `completed_sessions`, `total_sessions`,
+        `is_qr_active`, `qr_token`, `previous_qr_token`, `qr_rotated_at`, `auto_absent_synced_at`
+
+  [3] `attendances` (`present`, `late`, `absent`, `excused`, `check_in_method`: 'qr'|'face_id'|'manual'|'manual_bulk'|'auto', `date`, `scanned_at`, `note`, GPS)
+  [4] `campus_settings` (`campus_name`, `campus_lat`, `campus_lng`, `allowed_radius_meters`, `enforce_gps`, `allow_face_id_checkin`, `telegram_morning_time` '11:15', `telegram_afternoon_time` '17:15', `telegram_enabled` boolean)
+  [5] `announcements` & [6] `announcement_reads` (រួមទាំង `send_to_parent_telegram` boolean)
+  [7] `leave_requests` (រួមទាំង `submitted_by_parent` boolean, `attachment_data`, `attachment_mime`)
+  [8] `attendance_audit_logs`
+  [9] `absence_warnings`
+  [10] `parent_otp_codes` (`id`, `parent_phone` index, `otp_code`, `expires_at`, `used_at`, `created_at` — គ្មាន Column ស្ទួនទេ!)
+  [11] `telegram_digest_logs` (`id`, `student_id` FK, `date`, `period` 'morning'|'afternoon', `sent_at`, UNIQUE(`student_id`, `date`, `period`))
+
+
+[SECTION 4] រចនាសម្ព័ន្ធ FOLDER & FILE MAP (3 APPS ក្នុង 1 REPO ថ្មី)
+--------------------------------------------------------------------------------
+  ScanIn_HighSchool/
+  ├── hs_backend/               (Laravel 12 API + MySQL + Telegram Bot + Cron)
+  │   ├── app/Console/Commands/
+  │   │   ├── MakeAdmin.php                  — បង្កើតគណនីនាយកសាលា
+  │   │   ├── MarkAutoAbsent.php             — កត់អវត្តមានស្វ័យប្រវត្តិរៀងរាល់ ៥ នាទី
+  │   │   └── SendParentTelegramDigest.php   — បាញ់សារវត្តមាន ព្រឹក ១ ដង / រសៀល ១ ដង ទៅ Telegram
+  │   ├── app/Http/Controllers/Api/
+  │   │   ├── AuthController.php             — Login នាយក/នាយករង/គ្រូ/សិស្ស + Avatar MySQL
+  │   │   ├── ParentPortalController.php     — Request OTP, Verify OTP, មើលកូន & ដាក់សុំច្បាប់ជំនួសកូន
+  │   │   ├── TelegramWebhookController.php  — ទទួល `/start link_<TOKEN>` ចង `parent_telegram_chat_id` + បាញ់ OTP
+  │   │   ├── ClassController.php            — ថ្នាក់ទី 10–12, បន្ទប់ 10A..12C, Shift ព្រឹក/រសៀល/ពេញថ្ងៃ
+  │   │   ├── StudentController.php          — CRUD + Excel Import (មាន `parent_phone`, `study_track`) + Promote 10➔11➔12➔graduated
+  │   │   ├── AttendanceController.php       — QR/Face/GPS/Manual + `manualBulk()`
+  │   │   ├── ReportController.php           — Student Stats + `monthlyReport()` (ថ្ងៃទី 1–31)
+  │   │   ├── LeaveRequestController.php     — សិស្ស/អាណាព្យាបាលសុំច្បាប់ + ជូនដំណឹង Telegram
+  │   │   ├── AnnouncementController.php     — Push FCM + ផ្ញើចូល Telegram អាណាព្យាបាលតាមបន្ទប់/ថ្នាក់
+  │   │   ├── ClassroomController.php        — Preset បន្ទប់ (`10A, 10B, 11A, 11B, 12A, 12B...`)
+  │   │   └── LecturerController.php, SubAdminController.php, CampusSettingController.php, AttendanceAuditLogController.php
+  │   └── app/Services/
+  │       ├── TelegramBotService.php         — ផ្ញើសារ HTML/OTP/Digest (timeout 5s, try/catch)
+  │       ├── AutoAbsentService.php          — កត់អវត្តមានតាម `classroom` + `grade_level` + `shift`
+  │       ├── AbsenceWarningService.php      — ព្រមានសិស្ស + គ្រូ + Telegram អាណាព្យាបាល
+  │       └── FcmService.php                 — Push Notification Android
+  ├── hs_admin/                 (Flutter Web — នាយកសាលា, នាយករង, គ្រូ, និង **Parent Web `/parent`**)
+  │   └── lib/screens/
+  │       ├── admin_*.dart                   — UI វិទ្យាល័យស្អាត + Notification Bell ខាងស្ដាំ Profile + Multi-Select Roster + Monthly Ledger
+  │       └── parent/                        — Parent Web (ប្រើលើ iPhone Safari & Android Chrome)
+  │           ├── parent_login_screen.dart   — វាយលេខទូរស័ព្ទ Telegram ➔ Get OTP Code តាម Bot ➔ ចូលភ្លាម
+  │           └── parent_dashboard_screen.dart — មើលវត្តមានកូនតាមម៉ោង/ខែ + ដាក់ពាក្យសុំច្បាប់
+  └── hs_mobile/                (Flutter Android/iOS — សិស្ស & គ្រូ, `applicationId: com.scanin.highschool`)
+      └── lib/screens/
+          ├── student/*                      — «ថ្នាក់ទី ១០ · បន្ទប់ 10A · វេនព្រឹក» (QR + GPS + Face ID + Leave)
+          └── lecturer/class_detail_screen.dart — បន្ថែម **Multi-Select Checkbox** ជួយសិស្សគ្មានទូរស័ព្ទម្ដងច្រើននាក់
+
+
+[SECTION 5] លំហូរអាណាព្យាបាល & គំរូសារ TELEGRAM (ANTI-SPAM 2 ដង/ថ្ងៃ)
+--------------------------------------------------------------------------------
+5.1 របៀប Login Parent Web & ភ្ជាប់ Telegram Bot (ងាយបំផុតសម្រាប់អាណាព្យាបាល)
+  1. សាលាបញ្ចូល `parent_phone` (ឧ. `012345678`) ក្នុងទិន្នន័យសិស្ស (កូន ២–៣ នាក់អាចដាក់លេខតែមួយរួមគ្នាបាន)។
+  2. អាណាព្យាបាលបើក Parent Web ➔ វាយលេខទូរស័ព្ទ `012345678` ➔ ចុច **`ទទួលលេខកូដតាម Telegram Bot`**៖
+     - លើកដំបូង (មិនទាន់ភ្ជាប់ Bot)៖ បង្ហាញប៊ូតុង **`✈️ បើក Telegram Bot ដើម្បីទទួលកូដ`**
+       (`https://t.me/<BOT_USERNAME>?start=link_<TOKEN>`) ➔ អាណាព្យាបាលចុច `START` តែ ១ ដងគត់ ➔
+       Bot រក្សាទុក `parent_telegram_chat_id` ហើយផ្ញើ **OTP ៦ ខ្ទង់** ភ្លាម!
+     - លើកក្រោយៗ៖ គ្រាន់តែវាយលេខទូរស័ព្ទ ➔ Bot បាញ់ **OTP ៦ ខ្ទង់** ចូល Telegram ភ្លាមៗ!
+  3. ថ្ងៃក្រោយទោះអាណាព្យាបាល **មិនបើក Parent Web សោះ** ក៏នៅតែទទួលសារជូនដំណឹងវត្តមានកូន
+     **ព្រឹក ១ ដង និង រសៀល ១ ដង** ក្នុង Telegram ដោយស្វ័យប្រវត្តិជារៀងរាល់ថ្ងៃ!
+
+5.2 គំរូសារ Telegram ប្រចាំវេន (ព្រឹក ១ ដង `11:15` / រសៀល ១ ដង `17:15`)
+  --------------------------------------------------------------------
+  🏫 របាយការណ៍វត្តមានវេនព្រឹក (22-12-2026)
+  សិស្ស៖ សុខ ដារ៉ា (ថ្នាក់ទី ១០ · បន្ទប់ 10A)
+
+  ✅ 07:00 - 08:00 | គណិតវិទ្យា — មករៀន (07:03)
+  ✅ 08:00 - 09:00 | រូបវិទ្យា — មករៀន (08:02)
+  ⏰ 09:15 - 10:15 | ភាសាខ្មែរ — មកយឺត (09:32)
+  ❌ 10:15 - 11:15 | អង់គ្លេស — អវត្តមាន
+
+  សរុបវេនព្រឹក៖ មក ២ | យឺត ១ | អវត្តមាន ១
+  --------------------------------------------------------------------
+
+
+[SECTION 6] API CONTRACTS សម្រាប់ ENDPOINTS ថ្មីទាំង ៤ (JSON SPEC)
+--------------------------------------------------------------------------------
+1. Multi-Select Manual Check-In (គ្រូកត់ជំនួសសិស្សគ្មានទូរស័ព្ទម្ដងច្រើននាក់)
+   POST /api/attendances/manual-bulk  (Auth: lecturer, admin, sub_admin)
+   Request:  { "class_id": 12, "student_ids": [5, 8, 14], "status": "present", "date": "2026-12-22", "note": "គ្មានទូរស័ព្ទ (គ្រូកត់ជំនួស)" }
+   Response: { "status": true, "message": "បានកត់ត្រាវត្តមានសិស្ស 3 នាក់ជោគជ័យ", "updated_count": 3 }
+
+2. Monthly Class Attendance Ledger (របាយការណ៍ប្រចាំខែតាមបន្ទប់)
+   GET /api/reports/monthly?classroom=10A&grade_level=10&month=2026-12
+   Response: { "status": true, "data": { "month": "2026-12", "classroom": "10A", "days_in_month": 31,
+               "students": [{ "id": 5, "student_code": "HS10-001", "name": "សុខ ដារ៉ា",
+               "days": { "1": "P", "2": "L", "3": "A", "4": "E" }, "summary": { "present": 20, "late": 1, "absent": 1, "excused": 1 } }] } }
+
+3. Parent Web Login via Telegram OTP
+   POST /api/parent/request-otp
+   Request:  { "phone": "012345678" }
+   Response (Linked):     { "status": true, "linked": true, "message": "បានផ្ញើលេខកូដ ៦ ខ្ទង់ទៅ Telegram រួចហើយ" }
+   Response (Not Linked): { "status": true, "linked": false, "telegram_link": "https://t.me/parenteduBot?start=link_ABC123", "message": "សូមចុចភ្ជាប់ Telegram Bot ជាមុនសិន" }
+
+   POST /api/parent/verify-otp
+   Request:  { "phone": "012345678", "otp_code": "482910" }
+   Response: { "status": true, "access_token": "...", "children": [{ "id": 5, "name": "សុខ ដារ៉ា", "classroom": "10A", "grade_level": 10 }] }
+
+4. Telegram Bot Webhook (Verify Header `X-Telegram-Bot-Api-Secret-Token`)
+   POST /api/telegram/webhook
+   - ទទួល `/start link_<TOKEN>` ➔ រកសិស្សតាម `parent_link_token` ➔ Update `parent_telegram_chat_id` ឱ្យសិស្សទាំងអស់ដែលមាន `parent_phone` ដូចគ្នា ➔ បង្កើត & បាញ់ OTP ៦ ខ្ទង់ទៅ Telegram ភ្លាម!
+
+
+[SECTION 7] ផែនការអនុវត្តជាជំហាន (AI ROADMAP — PHASE 1 TO 6)
+--------------------------------------------------------------------------------
+  Phase 1 — Fresh Project Setup, University Cleanup & Database
+    • បង្កើត `hs_backend`, `hs_admin`, `hs_mobile`, ប្ដូរ `applicationId` = `com.scanin.highschool`,
+      **លុបកូដសាកលវិទ្យាល័យទាំងអស់តាម `[SECTION 2.2]`**, កំណត់ DB `scan_in_highschool`, និង Run Migrations ទាំង ១១ តារាង។
+  Phase 2 — Backend High School Core & Bulk Check-In
+    • កែ `grade_level` (10–12), `ClassroomController` (10A..12C), `StudentController::promote` (10➔11➔12➔graduated),
+      Shift (`morning`, `afternoon`, `full_day`), `POST /api/attendances/manual-bulk`, និង `GET /api/reports/monthly` + Tests។
+  Phase 3 — Telegram Bot, OTP Auth & 2x/Day Digest
+    • សរសេរ `TelegramBotService`, `TelegramWebhookController`, `ParentPortalController` (OTP ៦ ខ្ទង់),
+      និង Command `SendParentTelegramDigest` (ព្រឹក ១ ដង, រសៀល ១ ដង បង្ហាញតាមម៉ោង) + Feature Tests។
+  Phase 4 — Web Admin + Parent Web Portal (`hs_admin`)
+    • UI វិទ្យាល័យស្អាត, Notification Bell 🔔 ខាងស្ដាំ Profile, Multi-Select Checkbox, Excel Import (មាន `parent_phone`),
+      Monthly Ledger Excel/PDF, និង `/parent` (Parent Web OTP Login)។
+  Phase 5 — Mobile App (`hs_mobile`)
+    • Student & Teacher App (QR + GPS + Face ID + `/api/me` sync) + Multi-Select Checkbox ក្នុង `class_detail_screen.dart` របស់គ្រូ។
+  Phase 6 — Verification & Separate Cloud Deployment
+    • `php artisan test` (100% pass) + `flutter analyze` (0 issues ទាំង ២ App)។
+    • Deploy Railway ថ្មី + Firebase Hosting ថ្មី (`no-cache`) + GitHub Releases APK ថ្មី។
+
+================================================================================
+END OF MASTER AI BLUEPRINT (v2.1) — 100% CLEAN & READY FOR STANDALONE FOLDER!
+================================================================================

@@ -1,0 +1,88 @@
+name: ScanIn High School CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  backend-tests:
+    name: Laravel Backend Tests (hs_backend)
+    runs-on: ubuntu-latest
+
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ALLOW_EMPTY_PASSWORD: yes
+          MYSQL_DATABASE: scan_in_highschool
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup PHP 8.3
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, xml, ctype, json, pdo_mysql, bcmath
+          coverage: none
+
+      - name: Install Composer dependencies
+        working-directory: hs_backend
+        run: composer install --no-interaction --prefer-dist --optimize-autoloader
+
+      - name: Prepare environment
+        working-directory: hs_backend
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+
+      - name: Run Laravel tests
+        working-directory: hs_backend
+        env:
+          DB_CONNECTION: mysql
+          DB_HOST: 127.0.0.1
+          DB_PORT: 3306
+          DB_DATABASE: scan_in_highschool
+          DB_USERNAME: root
+          DB_PASSWORD: ''
+          APP_TIMEZONE: Asia/Phnom_Penh
+        run: php artisan test
+
+  flutter-checks:
+    name: Flutter Web & Mobile Checks (hs_admin & hs_mobile)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          cache: true
+
+      - name: Analyze & Test Web Admin (hs_admin)
+        working-directory: hs_admin
+        run: |
+          flutter pub get
+          flutter analyze --no-fatal-infos
+          flutter test
+
+      - name: Analyze & Test Mobile App (hs_mobile)
+        working-directory: hs_mobile
+        run: |
+          flutter pub get
+          flutter analyze --no-fatal-infos
+          flutter test
