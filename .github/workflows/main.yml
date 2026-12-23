@@ -47,7 +47,7 @@ jobs:
           cp .env.example .env
           php artisan key:generate
 
-      - name: Run Laravel tests
+      - name: Run migrations and Laravel tests
         working-directory: hs_backend
         env:
           DB_CONNECTION: mysql
@@ -57,7 +57,9 @@ jobs:
           DB_USERNAME: root
           DB_PASSWORD: ''
           APP_TIMEZONE: Asia/Phnom_Penh
-        run: php artisan test
+        run: |
+          php artisan migrate --force
+          php artisan test
 
   flutter-checks:
     name: Flutter Web & Mobile Checks (hs_admin & hs_mobile)
